@@ -1,5 +1,5 @@
 // MatrixDeterminant.cpp  -  Member 4: determinant
-#include "Matrix.h"
+#include "../include/Matrix.h"
 
 // Exchanges two numbers (with real and imaginary parts).
 // void returns nothing,and & pass by refrence so the values change
