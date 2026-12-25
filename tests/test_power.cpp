@@ -1,264 +1,190 @@
+#include <cassert>
+#include <climits>
+#include <cmath>
 #include <iostream>
 #include <string>
-#include <cmath>
-#include <climits>
-
 #include "../include/Matrix.h"
 #include "../include/Complex.h"
-
 using namespace std;
 
-int passed = 0;
-int failed = 0;
+// Implemented in MatrixPower.cpp
+bool parsePositiveInt(const string& text, int& value);
 
-// Compare complex numbers with a small tolerance
-bool equalComplex(const Complex& a, const Complex& b) {
-    const float EPS = 1e-3f;
-
-    return fabs(a.getReal() - b.getReal()) < EPS &&
-        fabs(a.getImag() - b.getImag()) < EPS;
+// Compare floating-point values with a small tolerance.
+bool nearlyEqual(float a, float b) {
+    return fabs(a - b) < 0.0001f;
 }
 
-// Compare two matrices
-bool equalMatrix(const Matrix& A, const Matrix& B) {
-    if (A.rows() != B.rows() || A.cols() != B.cols()) {
-        return false;
-    }
-
-    for (int i = 0; i < A.rows(); ++i) {
-        for (int j = 0; j < A.cols(); ++j) {
-            if (!equalComplex(A.get(i, j), B.get(i, j))) {
-                return false;
-            }
-        }
-    }
-
-    return true;
+// Check a complex number.
+void checkComplex(const Complex& actual, float real, float imag) {
+    assert(nearlyEqual(actual.getReal(), real));
+    assert(nearlyEqual(actual.getImag(), imag));
 }
 
-// Print PASS or FAIL
-void check(bool condition, const string& testName) {
-    if (condition) {
-        cout << "[PASS] " << testName << endl;
-        ++passed;
-    }
-    else {
-        cout << "[FAIL] " << testName << endl;
-        ++failed;
-    }
+// Check a 2x2 matrix.
+void checkMatrix2x2(
+    const Matrix& m,
+    float a, float b,
+    float c, float d
+) {
+    assert(m.rows() == 2);
+    assert(m.cols() == 2);
+
+    checkComplex(m.get(0, 0), a, 0);
+    checkComplex(m.get(0, 1), b, 0);
+    checkComplex(m.get(1, 0), c, 0);
+    checkComplex(m.get(1, 1), d, 0);
 }
 
 int main() {
-
-    // =====================================
-    // TEST 1: Create a 2x2 matrix
-    // =====================================
-
     Matrix A;
-    A.setSize(2, 2);
-
-    // A = [1 2]
-    //     [3 4]
-
-    A.set(0, 0, Complex(1));
-    A.set(0, 1, Complex(2));
-    A.set(1, 0, Complex(3));
-    A.set(1, 1, Complex(4));
-
     Matrix result;
-    Matrix expected;
 
-    // =====================================
-    // TEST 2: Power 0
-    // =====================================
+    assert(A.setSize(2, 2));
 
-    expected.identity(2);
+    // A = [1 1]
+    //     [0 1]
+    A.set(0, 0, Complex(1, 0));
+    A.set(0, 1, Complex(1, 0));
+    A.set(1, 0, Complex(0, 0));
+    A.set(1, 1, Complex(1, 0));
 
-    check(A.power(0, result) &&
-        equalMatrix(result, expected),
-        "A^0 = Identity");
+    // TEST 1: Power 1
+    assert(A.power(1, result));
+    checkMatrix2x2(result, 1, 1, 0, 1);
+    cout << "Test 1 passed: Power 1\n";
 
-    // =====================================
-    // TEST 3: Power 1
-    // =====================================
+    // TEST 2: Power 2
+    assert(A.power(2, result));
+    checkMatrix2x2(result, 1, 2, 0, 1);
+    cout << "Test 2 passed: Power 2\n";
 
-    check(A.power(1, result) &&
-        equalMatrix(result, A),
-        "A^1 = A");
+    // TEST 3: Power 3
+    assert(A.power(3, result));
+    checkMatrix2x2(result, 1, 3, 0, 1);
+    cout << "Test 3 passed: Power 3\n";
 
-    // =====================================
-    // TEST 4: Power 2
-    // =====================================
+    // TEST 4: Power 4
+    assert(A.power(4, result));
+    checkMatrix2x2(result, 1, 4, 0, 1);
+    cout << "Test 4 passed: Power 4\n";
 
-    expected.setSize(2, 2);
+    // TEST 5: Power 5
+    assert(A.power(5, result));
+    checkMatrix2x2(result, 1, 5, 0, 1);
+    cout << "Test 5 passed: Power 5\n";
 
-    // A^2 = [7  10]
-    //       [15 22]
+    // TEST 6: Zero exponent must be rejected
+    assert(!A.power(0, result));
+    cout << "Test 6 passed: Zero exponent rejected\n";
 
-    expected.set(0, 0, Complex(7));
-    expected.set(0, 1, Complex(10));
-    expected.set(1, 0, Complex(15));
-    expected.set(1, 1, Complex(22));
+    // TEST 7: Negative exponent must be rejected
+    assert(!A.power(-1, result));
+    cout << "Test 7 passed: Negative exponent rejected\n";
 
-    check(A.power(2, result) &&
-        equalMatrix(result, expected),
-        "A^2 correct");
+    // TEST 8: Result must remain unchanged after rejected zero
+    assert(result.identity(2));
 
-    // =====================================
-    // TEST 5: Power 3
-    // =====================================
+    assert(!A.power(0, result));
 
-    // A^3 = [37 54]
-    //       [81 118]
+    checkMatrix2x2(result, 1, 0, 0, 1);
+    cout << "Test 8 passed: Zero rejection preserves result\n";
 
-    expected.set(0, 0, Complex(37));
-    expected.set(0, 1, Complex(54));
-    expected.set(1, 0, Complex(81));
-    expected.set(1, 1, Complex(118));
+    // TEST 9: Result must remain unchanged after rejected negative
+    assert(!A.power(-3, result));
 
-    check(A.power(3, result) &&
-        equalMatrix(result, expected),
-        "A^3 correct");
+    checkMatrix2x2(result, 1, 0, 0, 1);
+    cout << "Test 9 passed: Negative rejection preserves result\n";
 
-    // =====================================
-    // TEST 6: Power 4
-    // =====================================
+    // TEST 10: Non-square matrix rejected
+    Matrix nonSquare;
+    assert(nonSquare.setSize(2, 3));
 
-    // A^4 = [199 290]
-    //       [435 634]
+    assert(!nonSquare.power(2, result));
+    cout << "Test 10 passed: Non-square matrix rejected\n";
 
-    expected.set(0, 0, Complex(199));
-    expected.set(0, 1, Complex(290));
-    expected.set(1, 0, Complex(435));
-    expected.set(1, 1, Complex(634));
+    // TEST 11: Input/output aliasing rejected
+    Matrix alias = A;
+    assert(!alias.power(2, alias));
 
-    check(A.power(4, result) &&
-        equalMatrix(result, expected),
-        "A^4 correct");
+    checkMatrix2x2(alias, 1, 1, 0, 1);
+    cout << "Test 11 passed: Aliasing rejected\n";
 
-    // =====================================
-    // TEST 7: Power 5
-    // =====================================
+    // TEST 12: Identity matrix raised to a positive power
+    Matrix identity;
+    assert(identity.identity(2));
 
-    // A^5 = [1069 1558]
-    //       [2337 3406]
+    assert(identity.power(5, result));
+    checkMatrix2x2(result, 1, 0, 0, 1);
+    cout << "Test 12 passed: Identity power\n";
 
-    expected.set(0, 0, Complex(1069));
-    expected.set(0, 1, Complex(1558));
-    expected.set(1, 0, Complex(2337));
-    expected.set(1, 1, Complex(3406));
+    // TEST 13: Zero matrix raised to a positive power
+    Matrix zero;
+    assert(zero.setSize(2, 2));
 
-    check(A.power(5, result) &&
-        equalMatrix(result, expected),
-        "A^5 correct");
+    assert(zero.power(3, result));
+    checkMatrix2x2(result, 0, 0, 0, 0);
+    cout << "Test 13 passed: Zero matrix power\n";
 
-    // =====================================
-    // TEST 8: Negative exponent
-    // =====================================
+    // TEST 14: Complex-valued matrix
+    Matrix complexMatrix;
+    assert(complexMatrix.setSize(2, 2));
 
-    check(!A.power(-1, result),
-        "Negative exponent rejected");
+    // Diagonal matrix with i and 1
+    complexMatrix.set(0, 0, Complex(0, 1));
+    complexMatrix.set(0, 1, Complex(0, 0));
+    complexMatrix.set(1, 0, Complex(0, 0));
+    complexMatrix.set(1, 1, Complex(1, 0));
 
-    // =====================================
-    // TEST 9: Aliasing
-    // =====================================
+    assert(complexMatrix.power(2, result));
 
-    check(!A.power(2, A),
-        "Input/output aliasing rejected");
+    checkComplex(result.get(0, 0), -1, 0);
+    checkComplex(result.get(0, 1), 0, 0);
+    checkComplex(result.get(1, 0), 0, 0);
+    checkComplex(result.get(1, 1), 1, 0);
 
-    // =====================================
-    // TEST 10: Nonsquare matrix
-    // =====================================
+    cout << "Test 14 passed: Complex matrix power\n";
 
-    Matrix rectangular;
-    rectangular.setSize(2, 3);
-
-    check(!rectangular.power(2, result),
-        "Nonsquare matrix rejected");
-
-    // =====================================
-    // TEST 11: Complex-valued matrix
-    // =====================================
-
-    Matrix C;
-    C.setSize(2, 2);
-
-    // C = [i  0]
-    //     [0  2]
-
-    C.set(0, 0, Complex(0, 1));
-    C.set(0, 1, Complex(0));
-    C.set(1, 0, Complex(0));
-    C.set(1, 1, Complex(2));
-
-    // C^2 = [-1  0]
-    //       [ 0  4]
-
-    expected.setSize(2, 2);
-
-    expected.set(0, 0, Complex(-1));
-    expected.set(0, 1, Complex(0));
-    expected.set(1, 0, Complex(0));
-    expected.set(1, 1, Complex(4));
-
-    check(C.power(2, result) &&
-        equalMatrix(result, expected),
-        "Complex matrix squared");
-
-    // =====================================
-    // TEST 12: parsePositiveInt
-    // =====================================
-
+    // TEST 15: Parse valid positive integer
     int value = -1;
 
-    check(parsePositiveInt("0", value) && value == 0,
-        "Parse zero");
+    assert(parsePositiveInt("5", value));
+    assert(value == 5);
+    cout << "Test 15 passed: Valid integer parsing\n";
 
-    check(parsePositiveInt("123", value) && value == 123,
-        "Parse positive integer");
+    // TEST 16: Parse positive integer with whitespace and plus sign
+    assert(parsePositiveInt("  +12  ", value));
+    assert(value == 12);
+    cout << "Test 16 passed: Whitespace and plus sign\n";
 
-    check(parsePositiveInt("+12", value) && value == 12,
-        "Parse leading plus");
+    // TEST 17: Reject zero in different forms
+    assert(!parsePositiveInt("0", value));
+    assert(!parsePositiveInt("000", value));
+    assert(!parsePositiveInt("+0", value));
+    assert(!parsePositiveInt("  0  ", value));
+    cout << "Test 17 passed: Zero input rejected\n";
 
-    check(parsePositiveInt("  7  ", value) && value == 7,
-        "Parse surrounding whitespace");
+    // TEST 18: Reject negative and invalid input
+    assert(!parsePositiveInt("-1", value));
+    assert(!parsePositiveInt("abc", value));
+    assert(!parsePositiveInt("1.5", value));
+    assert(!parsePositiveInt("12x", value));
+    cout << "Test 18 passed: Invalid input rejected\n";
 
-    check(!parsePositiveInt("-3", value),
-        "Reject negative integer");
+    // TEST 19: Reject empty input
+    assert(!parsePositiveInt("", value));
+    assert(!parsePositiveInt("   ", value));
+    assert(!parsePositiveInt("+", value));
+    cout << "Test 19 passed: Empty input rejected\n";
 
-    check(!parsePositiveInt("abc", value),
-        "Reject letters");
+    // TEST 20: Integer limits and overflow
+    assert(parsePositiveInt(to_string(INT_MAX), value));
+    assert(value == INT_MAX);
 
-    check(!parsePositiveInt("12x", value),
-        "Reject mixed input");
+    assert(!parsePositiveInt("2147483648", value));
+    cout << "Test 20 passed: Integer limits\n";
 
-    check(!parsePositiveInt("", value),
-        "Reject empty input");
+    cout << "\nAll 20 tests passed successfully!\n";
 
-    check(!parsePositiveInt("2147483648", value),
-        "Reject integer overflow");
-
-    check(parsePositiveInt(to_string(INT_MAX), value) &&
-        value == INT_MAX,
-        "Accept INT_MAX");
-
-    // =====================================
-    // FINAL SUMMARY
-    // =====================================
-
-    cout << "\n========================\n";
-    cout << "TEST SUMMARY\n";
-    cout << "========================\n";
-
-    cout << "Passed: " << passed << endl;
-    cout << "Failed: " << failed << endl;
-
-    if (failed == 0) {
-        cout << "ALL TESTS PASSED!\n";
-    }
-    else {
-        cout << "SOME TESTS FAILED!\n";
-    }
-
-    return failed == 0 ? 0 : 1;
+    return 0;
 }

@@ -19,16 +19,13 @@ static Matrix selfMultiply(const Matrix& A, const Matrix& B) {
 	return out;
 }
 bool Matrix::power(int exp, Matrix& res) const { 
-	if (&res == this || !isSquare() || !(exp >= 0)) { //rules for exp, matrix must be square, and res can never be this.
+	if (&res == this || !isSquare() || !(exp >= 1)) { //rules for exp, matrix must be square, and res can never be this.
 		return false;
 	}
 	int n = rowCount;
 		if (!res.identity(n)) { //checks validity and if it can be supported
 			return false;
 		}
-	if (exp == 0) {
-		return true; //identity function in case of 0 exponent
-	}
 	Matrix base = *this;
 		while (exp != 0) {
 			if (exp % 2 == 1) {
@@ -67,7 +64,9 @@ bool parsePositiveInt(const string& text, int& value) {
 			return false; //to prevent overflow if number is greater than the greatest int
 		}
 	}
-
+	if (acc == 0) { //does not allow 0 as a valid input
+		return false;
+	}
 	value = static_cast<int>(acc); //saves validaed number
 	return true;
 }
