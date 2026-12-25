@@ -1,5 +1,5 @@
-#include "Complex.h"
-#include "Matrix.h"
+#include "../include/Complex.h"
+#include "../include/Matrix.h"
 #include <cctype>
 #include <climits>
 using namespace std;
