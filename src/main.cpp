@@ -7,16 +7,27 @@ int main() {
 	string input;
 	string op;
 
-	while (getline(cin, input)) {
-		Matrix A, B, res;
-		if (!A.parse(input)) {
-			cout << "ERROR" << endl;
-			return 0;
-		}
-		if (!getline(cin, op)) {
-			cout << "ERROR" << endl;
-			return 0;
-		}
+	if (!getline(cin, input)) {
+		cout << "ERROR" << endl;
+		return 0;
+	}
+	Matrix A, B, res;
+	if (!A.parse(input)) {
+		cout << "ERROR" << endl;
+		return 0;
+	}
+	if (!getline(cin, op)) {
+		cout << "ERROR" << endl;
+		return 0;
+	}
+	// Trim surrounding spaces / tabs / Windows '\r' from operator line
+	size_t opStart = op.find_first_not_of(" \t\r\n");
+	if (opStart == string::npos) {
+		cout << "ERROR" << endl;
+		return 0;
+	}
+	size_t opEnd = op.find_last_not_of(" \t\r\n");
+	op = op.substr(opStart, opEnd - opStart + 1);
 		bool success = false;
 		bool isPower = (op == "^");
 		bool isDeterminant = (op == "D");
@@ -50,7 +61,7 @@ int main() {
 					return 0;
 				}
 				cout << det.toString() << endl;
-				continue;
+				return 0;
 			}
 			else if (isInverse) {
 				success = A.inverse(res);
@@ -86,5 +97,5 @@ int main() {
 			return 0;
 		}
 		cout << res.toString() << endl;
-	}
+		return 0;
 }
