@@ -16,6 +16,16 @@ else
     MATRIX_CMD=""
 fi
 
+if [[ -z "$MATRIX_CMD" ]]; then
+    TEMP_BIN="$(mktemp /tmp/matrix_test.XXXXXX)"
+    if g++ -std=c++17 -Wall -Wextra -Iinclude "$ROOT"/src/*.cpp -o "$TEMP_BIN"; then
+        MATRIX_CMD="$TEMP_BIN"
+        trap 'rm -f "$TEMP_BIN"' EXIT
+    else
+        rm -f "$TEMP_BIN"
+    fi
+fi
+
 PASS=0
 FAIL=0
 
