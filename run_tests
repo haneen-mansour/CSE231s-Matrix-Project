@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+
+set -u
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TEST_DIR="$ROOT/tests"
+RESULTS="$ROOT/test_results.md"
+
+if [[ -n "${MATRIX:-}" ]]; then
+    MATRIX_CMD="$MATRIX"
+elif [[ -x "$ROOT/matrix" ]]; then
+    MATRIX_CMD="$ROOT/matrix"
+elif command -v matrix >/dev/null 2>&1; then
+    MATRIX_CMD="$(command -v matrix)"
+else
+    MATRIX_CMD=""
+fi
+
+PASS=0
+FAIL=0
+
+{
+    echo "# Test Results"
+    echo
+    echo "| Test | Result |"
+    echo "|---|---|"
+} > "$RESULTS"
+
+for input_file in "$TEST_DIR"/[0-9][0-9]_input.txt; do
+    [[ -e "$input_file" ]] || continue
+
+    name="$(basename "$input_file" _input.txt)"
+    expected_file="$TEST_DIR/${name}_expected.txt"
+
+    if [[ -z "$MATRIX_CMD" ]]; then
+        if [[ "${MISSING_REPORTED:-0}" != "1" ]]; then
+            echo "    matrix executable not found" >&2
+            MISSING_REPORTED=1
+        fi
+        result="FAIL"
+    elif [[ ! -e "$expected_file" ]]; then
+        echo "    missing expected file: $expected_file" >&2
+        result="FAIL"
+    else
+        input="$(tr -d '\r' < "$input_file")"
+        expected="$(tr -d '\r' < "$expected_file")"
+
+        if [[ "${MATRIX_MODE:-stdin}" == "arg" ]]; then
+            actual="$("$MATRIX_CMD" "$input" 2>&1)" || true
+        else
+            actual="$(printf '%s' "$input" | "$MATRIX_CMD" 2>&1)" || true
+        fi
+        actual="${actual%$'\n'}"
+
+        if [[ "$actual" == "$expected" ]]; then
+            result="PASS"
+        else
+            result="FAIL"
+        fi
+    fi
+
+    if [[ "$result" == "PASS" ]]; then
+        ((PASS++))
+    else
+        ((FAIL++))
+    fi
+
+    echo "| $name | $result |" >> "$RESULTS"
+done
+
+{
+    echo
+    echo "Summary: $PASS passed, $FAIL failed."
+} >> "$RESULTS"
+
+if [[ $FAIL -eq 0 && $PASS -gt 0 ]]; then
+    exit 0
+fi
+
+exit 1
