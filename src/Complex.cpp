@@ -43,8 +43,10 @@ bool Complex::isZero(float eps) const {
 
 // (Complex conversion to String)
 string Complex::toString() const {
-   float r = (fabs(real) < 1e-5f) ? 0.0f : real;  //clearing floating point errors
-   float i = (fabs(imag) < 1e-5f) ? 0.0f : imag;
+    float r = (fabs(real) < 1e4f) ? round(real * 10000.0f) / 10000.0f : real; // round decimals to 4 d.p. (matches PDF Ex. 5)
+    float i = (fabs(imag) < 1e4f) ? round(imag * 10000.0f) / 10000.0f : imag;
+    if (fabs(r) < 1e-5f) r = 0.0f; // clearing floating point errors & -0
+    if (fabs(i) < 1e-5f) i = 0.0f;
     ostringstream ss;
 
     if (i == 0.0f) {

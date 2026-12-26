@@ -41,10 +41,10 @@ int main() {
     if (Complex(1e-6f, -1e-6f).isZero() && !a.isZero()) { cout << "PASS: isZero()" << endl; passed++; }
     else cout << "FAIL: isZero()" << endl;
 
-    // 3. toString() edge cases (pure real, -0 noise, i, -i, 3-i)
-    Complex fmtIn[]   = { Complex(15.2f, 0), Complex(-1e-7f, 1e-7f), Complex(0, 1), Complex(0, -1), Complex(3, -1), Complex(0, -2.5f) };
-    string  fmtExp[]  = { "15.2",            "0",                    "i",           "-i",           "3-i",          "-2.5i" };
-    for (int k = 0; k < 6; k++) {
+    // 3. toString() edge cases (pure real, -0 noise, i, -i, 3-i, 4 d.p. rounding)
+    Complex fmtIn[]   = { Complex(15.2f, 0), Complex(-1e-7f, 1e-7f), Complex(0, 1), Complex(0, -1), Complex(3, -1), Complex(0, -2.5f), Complex(0.342105f, 0), Complex(-0.263158f, 0.0657895f) };
+    string  fmtExp[]  = { "15.2",            "0",                    "i",           "-i",           "3-i",          "-2.5i",           "0.3421",              "-0.2632+0.0658i" };
+    for (int k = 0; k < 8; k++) {
         total++;
         string actual = fmtIn[k].toString();
         if (actual == fmtExp[k]) { cout << "PASS: toString -> " << actual << endl; passed++; }
