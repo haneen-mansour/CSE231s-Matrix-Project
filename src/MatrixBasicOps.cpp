@@ -3,7 +3,7 @@
 bool Matrix::add(const Matrix& other, Matrix& res) const {
     if (&res == this || &res == &other) return false;
     if (!sameSize(other)) return false;
-    res.setSize(rowCount, colCount);
+if (!res.setSize(rowCount, colCount)) return false;
     for (int r = 0; r < rowCount; ++r) {
         for (int c = 0; c < colCount; ++c) {
             res.set(r, c, get(r, c) + other.get(r, c));
@@ -15,7 +15,7 @@ bool Matrix::add(const Matrix& other, Matrix& res) const {
 bool Matrix::sub(const Matrix& other, Matrix& res) const {
     if (&res == this || &res == &other) return false;
     if (!sameSize(other)) return false;
-    res.setSize(rowCount, colCount);
+    if (!res.setSize(rowCount, colCount)) return false;
     for (int r = 0; r < rowCount; ++r) {
         for (int c = 0; c < colCount; ++c) {
             res.set(r, c, get(r, c) - other.get(r, c));
@@ -28,8 +28,8 @@ bool Matrix::multiply(const Matrix& other, Matrix& res) const {
     if (&res == this || &res == &other) return false;
     if (colCount != other.rowCount) return false;
 
-    Matrix temp;
-    temp.setSize(rowCount, other.colCount);
+    if (!res.setSize(rowCount, other.colCount))
+        return false;
 
     for (int r = 0; r < rowCount; ++r) {
         for (int c = 0; c < other.colCount; ++c) {
@@ -37,25 +37,25 @@ bool Matrix::multiply(const Matrix& other, Matrix& res) const {
             for (int k = 0; k < colCount; ++k) {
                 sum = sum + (get(r, k) * other.get(k, c));
             }
-            temp.set(r, c, sum);
+            res.set(r, c, sum);
         }
     }
 
-    res = temp;
     return true;
 }
 
 bool Matrix::transpose(Matrix& res) const {
     if (&res == this) return false;
 
-    Matrix temp;
-    temp.setSize(colCount, rowCount);
+    if (!res.setSize(colCount, rowCount))
+        return false;
+
     for (int r = 0; r < rowCount; ++r) {
         for (int c = 0; c < colCount; ++c) {
-            temp.set(c, r, get(r, c));
+            res.set(c, r, get(r, c));
         }
     }
-    res = temp;
+
     return true;
 }
 
